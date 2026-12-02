@@ -10,8 +10,8 @@ export function UsersProvider({ children }) {
   const router = useRouter();
   const host1offline = "http://localhost:3001/"
   const host2offline = "http://localhost:8000/"
-  const host1online = "https://platform-axon-rust.vercel.app/"
-  const host2online = "https://platform-axon-realtime.onrender.com/"
+  const host1online = "https://axonstore2-backend.vercel.app/"
+  const host2online = "https://platform-axon2-realtime.onrender.com/"
 
   useEffect(() => {
     const stored = localStorage.getItem("user");
