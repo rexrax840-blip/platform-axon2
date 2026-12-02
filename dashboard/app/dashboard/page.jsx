@@ -105,6 +105,7 @@ function DashboardContent() {
       badge: pendingUsersCount
     },
     { id: "settings", label: "Admin Settings", icon: "Settings", color: "from-amber-500 to-orange-500" },
+    { id: "admin-password", label: "Admin Password", icon: "KeyRound", color: "from-rose-500 to-red-500", href: "/admin-password" },
     { id: "realtime", label: "Realtime Events", icon: "Activity", color: "from-cyan-500 to-teal-500" },
 
   ]
@@ -202,7 +203,7 @@ function DashboardContent() {
               return (
                 <button
                   key={item.id}
-                  onClick={() => setActiveTab(item.id)}
+                  onClick={() => (item.href ? router.push(item.href) : setActiveTab(item.id))}
                   title={item.label}
                   className={`w-full flex items-center ${sidebarCollapsed ? "justify-center px-2" : "gap-3 px-4"} py-3 rounded-xl transition-all duration-300 relative ${isActive
                     ? `bg-gradient-to-r ${item.color} text-white shadow-lg transform scale-105`
@@ -227,7 +228,7 @@ function DashboardContent() {
           {sidebarItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => setActiveTab(item.id)}
+              onClick={() => (item.href ? router.push(item.href) : setActiveTab(item.id))}
               className={`relative px-4 py-2 rounded-lg whitespace-nowrap font-semibold transition-all ${activeTab === item.id
                 ? "bg-gradient-to-r from-blue-500 to-purple-600 text-white"
                 : "bg-slate-800 text-slate-300 hover:bg-slate-700"
