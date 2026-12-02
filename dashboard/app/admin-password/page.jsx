@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -14,10 +14,24 @@ import * as LucideIcons from "lucide-react"
 // username and password. After it is set, the dashboard login requires
 // that username and password, and the password is stored only as a hash.
 export default function AdminPasswordPage() {
-  const [formData, setFormData] = useState({ username: "", password: "", confirmPassword: "" })
+  const [formData, setFormData] = useState({ username: "", password: "", confirmPassword: "", currentUsername: "", currentPassword: "" })
   const [message, setMessage] = useState("")
   const [error, setError] = useState("")
   const [saving, setSaving] = useState(false)
+
+  const [needsCurrent, setNeedsCurrent] = useState(false)
+
+  useEffect(() => {
+    fetch("https://axonstore2-backend.vercel.app/api/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.settings?.admin?.hasPassword) {
+          setNeedsCurrent(true)
+          setFormData((f) => ({ ...f, currentUsername: data.settings.admin.username || "" }))
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -31,12 +45,16 @@ export default function AdminPasswordPage() {
       setError("Passwords do not match.")
       return
     }
+    if (needsCurrent && (!formData.currentUsername.trim() || !formData.currentPassword)) {
+      setError("Please enter your current username and password.")
+      return
+    }
     setSaving(true)
     try {
       const res = await fetch("https://axonstore2-backend.vercel.app/api/settings/admin-credentials", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: formData.username.trim(), password: formData.password }),
+        body: JSON.stringify({ username: formData.username.trim(), password: formData.password, currentUsername: formData.currentUsername.trim(), currentPassword: formData.currentPassword }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Failed to save admin credentials.")
@@ -58,6 +76,18 @@ export default function AdminPasswordPage() {
           </div>
           <Card className="p-8 bg-white/70 backdrop-blur-sm shadow-2xl border border-white/20 rounded-3xl">
             <form onSubmit={handleSubmit} className="space-y-6">
+              {needsCurrent && (
+                <>
+                  <div className="space-y-2">
+                    <Label className="text-slate-700 font-semibold">Current username</Label>
+                    <Input value={formData.currentUsername} onChange={(e) => setFormData({ ...formData, currentUsername: e.target.value })} placeholder="Enter current username" className="h-12" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-slate-700 font-semibold">Current password</Label>
+                    <Input type="password" value={formData.currentPassword} onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })} placeholder="Enter current password" className="h-12" />
+                  </div>
+                </>
+              )}
               <div className="space-y-2">
                 <Label className="text-slate-700 font-semibold">Admin username</Label>
                 <Input value={formData.username} onChange={(e) => setFormData({ ...formData, username: e.target.value })} placeholder="Enter admin username" className="h-12" />

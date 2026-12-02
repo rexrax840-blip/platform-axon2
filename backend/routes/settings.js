@@ -65,11 +65,19 @@ router.put("/", async (req, res) => {
 // The password is stored only as a SHA-256 hash, never in plain text.
 router.post("/admin-credentials", async (req, res) => {
   try {
-    const { username, password } = req.body || {};
+    const { username, password, currentUsername, currentPassword } = req.body || {};
     if (!username || !password) {
       return res.status(400).json({ error: "Username and password are required." });
     }
     const settings = await getOrCreateSettings();
+    if (settings.admin?.passwordHash) {
+      const currentOk =
+        String(currentUsername || "").trim() === settings.admin.username &&
+        hashPassword(currentPassword || "") === settings.admin.passwordHash;
+      if (!currentOk) {
+        return res.status(401).json({ error: "Current username or password is incorrect." });
+      }
+    }
     settings.admin.username = String(username).trim();
     settings.admin.passwordHash = hashPassword(password);
     await settings.save();

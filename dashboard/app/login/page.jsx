@@ -40,40 +40,37 @@ export default function LoginPage() {
       return
     }
 
-    // Req 10: once an admin username/password is set via /admin-password,
-    // the panel requires exactly those credentials.
+    // Admin panel login: only the username and password set on the
+    // /admin-password page are accepted. There is no other login path.
     try {
       const settingsRes = await fetch("https://axonstore2-backend.vercel.app/api/settings")
       const settingsData = await settingsRes.json()
-      if (settingsData?.settings?.admin?.hasPassword) {
-        const loginRes = await fetch("https://axonstore2-backend.vercel.app/api/settings/admin-login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username: formData.username.trim(), password: formData.loginPassword }),
-        })
-        const loginData = await loginRes.json()
-        if (!loginData.ok) {
-          setError("Invalid admin username or password.")
-          setIsLoading(false)
-          return
-        }
-        localStorage.setItem("admin-auth", "1")
-        localStorage.setItem("user", JSON.stringify({ username: formData.username.trim() }))
-        router.push("/dashboard")
+      if (!settingsData?.settings?.admin?.hasPassword) {
+        setError("Admin credentials are not set yet. Please set them first on the Admin Password page.")
+        setIsLoading(false)
         return
       }
+      const loginRes = await fetch("https://axonstore2-backend.vercel.app/api/settings/admin-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: formData.username.trim(), password: formData.loginPassword }),
+      })
+      const loginData = await loginRes.json()
+      if (!loginData.ok) {
+        setError("Invalid admin username or password.")
+        setIsLoading(false)
+        return
+      }
+      localStorage.setItem("admin-auth", "1")
+      localStorage.setItem("user", JSON.stringify({ username: formData.username.trim() }))
+      router.push("/dashboard")
     } catch (err) {
-      // If settings cannot be reached, fall through to the existing login.
-    }
-
-    const result = await loginUser(formData)
-    if (result.error) {
-      setError(result.error)
+      setError("Could not reach the server to verify the admin credentials. Please try again.")
       setIsLoading(false)
     }
   }
 
-  return (
+return (
     <div className="flex flex-col min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
       <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/80 border-b border-white/20 shadow-lg">
         <div className="flex items-center justify-between p-4">
